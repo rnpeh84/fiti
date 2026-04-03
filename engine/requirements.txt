@@ -1,0 +1,45 @@
+# Fiti Engine — Python Dependencies
+# PyTorch: CUDA 12.4/12.8 빌드 사용
+--extra-index-url https://download.pytorch.org/whl/cu124
+
+torch==2.5.1
+torchvision==0.20.1
+torchaudio==2.5.1
+
+# FastAPI 서버
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+python-multipart==0.0.12
+
+# 이미지 처리
+opencv-python==4.10.0.84
+numpy>=1.24.4
+
+# SAM 2
+sam2==1.1.0
+
+# 배경 제거 및 모델 실행
+rembg==2.0.61
+onnxruntime-gpu==1.20.1
+
+# NVIDIA 런타임 라이브러리 (시스템 설치 대신 사용)
+nvidia-cudnn-cu12==9.1.0.70
+tensorrt==10.0.1
+tensorrt-cu12==10.0.1
+tensorrt-cu12-libs==10.0.1
+tensorrt-cu12-bindings==10.0.1
+
+# DWPose 및 기타 보조 도구
+controlnet-aux==0.0.10
+mediapipe==0.10.14
+
+# Stable Diffusion
+diffusers==0.30.3
+transformers==4.44.2
+accelerate==0.34.2
+safetensors==0.4.4
+omegaconf==2.3.0
+
+# 유틸
+tqdm
+einops

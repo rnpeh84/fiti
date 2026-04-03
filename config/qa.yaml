@@ -1,0 +1,19 @@
+metrics:
+  ssim:
+    enabled: true
+    threshold: 0.75
+    comparison: ">="
+
+  lpips:
+    enabled: true
+    threshold: 0.35
+    comparison: "<="
+
+  arcface:
+    enabled: true
+    threshold: 0.60
+    comparison: ">="
+
+retry:
+  max_retries: 2
+  seed_offset_per_retry: 42

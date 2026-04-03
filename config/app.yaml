@@ -1,0 +1,15 @@
+# ─── FITI Application 설정 ───
+
+db:
+  # 기본 SQLite 설정 (PostgreSQL 사용 시 환경변수로 오버라이드 가능)
+  url: "sqlite+aiosqlite:///./data/db/fiti.db"
+
+storage:
+  # 로컬 스토리지 경로 (Native: ./data, Docker: /app/data)
+  backend: "local"
+  local_path: "./data"
+
+auth:
+  disabled: true  # Phase 1~3에서는 인증 비활성화 권장
+  jwt_secret: "dev-secret-must-change-in-production-min-32chars"
+  token_expire_minutes: 1440 # 24시간

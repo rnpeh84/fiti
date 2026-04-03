@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fiti-nextgen"
+version = "0.1.0"
+description = "FITI Virtual Try-On Project"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pyyaml>=6.0.1",
+    "email-validator>=2.0.0",
+]
+
+[tool.setuptools]
+packages = ["api", "engine"]
+
+[project.optional-dependencies]
+api = [
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.29.0",
+    "python-multipart>=0.0.9",
+    "redis>=5.0.4",
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    "sqlalchemy>=2.0.30",
+    "aiosqlite>=0.20.0",
+    "aiofiles>=23.2.1",
+    "asyncpg>=0.29.0",
+    "alembic>=1.13.0",
+]
+engine = [
+    "redis>=5.0.4",
+    "torch>=2.3.0",
+    "diffusers>=0.28.0",
+    "transformers>=4.40.0",
+    "accelerate>=0.30.0",
+    "pillow>=10.3.0",
+    "numpy<2.0.0",
+    "opencv-python-headless>=4.9.0",
+    "mlflow>=2.13.0",
+    "torch-tensorrt>=2.2.0",
+]
+dev = [
+    "pytest>=8.2.0",
+    "pytest-asyncio>=0.23.6",
+    "pytest-cov>=5.0.0",
+]

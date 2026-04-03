@@ -1,0 +1,33 @@
+registry:
+  max_vram_mb: 12000
+  device: "cuda"
+
+models:
+  densepose:
+    model_path: "./models/densepose"
+    estimated_vram_mb: 2000
+
+  sam2:
+    model_path: "./models/sam2"
+    estimated_vram_mb: 3000
+
+  garment-classifier:
+    model_path: "./models/garment-classifier"
+    estimated_vram_mb: 500
+
+  kolors-vton:
+    model_path: "Kwai-Kolors/Kolors-Virtual-Try-On"
+    estimated_vram_mb: 8000
+    inference:
+      num_inference_steps: 30
+      guidance_scale: 7.5
+      seed: null
+      target_resolution: 1024
+      enable_vae_tiling: true
+      enable_xformers: true
+      enable_tensorrt: false # Phase 4: TensorRT 가속(Experimental) On/Off 스위치
+
+  face-restorer:
+    model_path: "./models/gfpgan"
+    estimated_vram_mb: 2000
+    restore_strength: 0.7

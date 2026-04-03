@@ -1,0 +1,28 @@
+FROM nvidia/cuda:12.4.0-runtime-ubuntu22.04
+
+# 시스템 의존성 및 빌드 도구(git, gcc 등) 설치
+RUN apt-get update && apt-get install -y \
+    python3 python3-pip git wget \
+    build-essential ninja-build \
+    libglib2.0-0 libsm6 libxext6 libxrender-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# 패키지 메타데이터 및 소스 초기 복사 (설치를 위해 필요)
+COPY pyproject.toml README.md ./
+COPY engine/ engine/
+COPY api/ api/
+
+# Engine 의존성 설치
+RUN python3 -m pip install --no-cache-dir -e ".[engine]"
+
+# AI 모델 전처리를 위한 최신 GitHub 리포지토리 직접 설치 (DensePose / SAM 2)
+# Detectron2 (DensePose 포함)
+RUN python3 -m pip install --no-cache-dir 'git+https://github.com/facebookresearch/detectron2.git'
+# SAM 2
+RUN python3 -m pip install --no-cache-dir 'git+https://github.com/facebookresearch/sam2.git'
+
+COPY config/ config/
+
+CMD ["python3", "-m", "engine.worker"]

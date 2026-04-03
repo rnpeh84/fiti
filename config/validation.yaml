@@ -1,0 +1,12 @@
+person_image:
+  min_resolution: [512, 512]
+  max_resolution: [4096, 4096]
+  brightness_range: [40, 220]
+  max_person_count: 1
+  person_ratio_range: [0.30, 0.85]
+  pose_max_angle: 30
+  background_edge_threshold: 0.5
+
+garment_image:
+  min_resolution: [256, 256]
+  background_tolerance: 0.3

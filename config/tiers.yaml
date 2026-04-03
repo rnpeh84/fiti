@@ -1,0 +1,32 @@
+tiers:
+  free:
+    monthly_limit: 10
+    rate_per_minute: 2
+    max_resolution: 512
+    upscale_enabled: false
+    queue: "job_queue:normal"
+    watermark: true
+
+  basic:
+    monthly_limit: 100
+    rate_per_minute: 10
+    max_resolution: 1024
+    upscale_enabled: false
+    queue: "job_queue:normal"
+    watermark: false
+
+  premium:
+    monthly_limit: 500
+    rate_per_minute: 30
+    max_resolution: 1024
+    upscale_enabled: true
+    queue: "job_queue:priority"
+    watermark: false
+
+  enterprise:
+    monthly_limit: 999999
+    rate_per_minute: 100
+    max_resolution: 1024
+    upscale_enabled: true
+    queue: "job_queue:priority"
+    watermark: false

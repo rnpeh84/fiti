@@ -1,0 +1,141 @@
+"""
+[용도]
+FastAPI 앱의 진입점이자 팩토리 함수가 포함된 메인 모듈.
+
+[기능]
+- 의존성 주입, CORS 설정, 예외 핸들러 등록.
+- 전역 미들웨어를 통해 요청 ID(추적용) 및 응답 시간 로깅.
+- `lifespan` 이벤트를 통한 Redis/DB/Storage 리소스 초기화.
+"""
+
+import time
+import uuid
+import logging
+import os
+from contextlib import asynccontextmanager
+from dotenv import load_dotenv
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+
+# .env 로드 (Native 구동 시 필수, 기존 환경변수 덮어쓰기 강제)
+load_dotenv(override=True)
+
+from api.errors.handlers import register_error_handlers
+from api.db.base import create_db_engine, create_session_factory, init_db
+
+# 로깅 기본 설정 (임시)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+logger = logging.getLogger("api.access")
+
+import os
+try:
+    import redis.asyncio as redis
+except ImportError:
+    redis = None
+    
+from api.storage.local_storage import LocalFileStorage
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """서버 시작 시 리소스 확보, 종료 시 안전하게 해제합니다."""
+    logger.info("[API] Starting up FITI API server...")
+    
+    # Redis 초기화
+    redis_url = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+    if redis:
+        app.state.redis = redis.from_url(redis_url)
+    else:
+        logger.error("[API] redis package not installed.")
+        app.state.redis = None
+        
+    # DB 연동 (Phase 3)
+    try:
+        engine = create_db_engine()
+        # 개발 환경용 자동 테이블 생성
+        await init_db(engine)
+        app.state.db_session_factory = create_session_factory(engine)
+        logger.info("[API] Database engine initialized.")
+    except Exception as e:
+        logger.error(f"[API] Failed to initialize DB: {e}")
+        app.state.db_session_factory = None
+
+    # 스토리지 연동
+    storage_path = os.getenv("STORAGE_LOCAL_PATH", "./data")
+    app.state.storage = LocalFileStorage(base_path=storage_path)
+    
+    # 🚨 QA 지적사항 해결: StaticFiles 마운트를 위해 디렉토리 강제 생성
+    os.makedirs(storage_path, exist_ok=True)
+    
+    yield
+    
+    logger.info("[API] Shutting down FITI API server...")
+    
+    # 🚨 QA 7차 지적사항 해결: DB 엔진 커넥션 풀 누수 방지 (Graceful Shutdown)
+    if getattr(app.state, "db_session_factory", None):
+        engine = app.state.db_session_factory.kw['bind']
+        await engine.dispose()
+        logger.info("[API] Database connection pool disposed.")
+        
+    if getattr(app.state, "redis", None):
+        await app.state.redis.close()
+        logger.info("[API] Redis connection closed.")
+
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title="FITI Next-Gen API",
+        version="0.1.0",
+        lifespan=lifespan,
+    )
+
+    # CORS 미들웨어 (🚨 QA 5차 지적사항 해결: Config-Driven 원칙 준수)
+    cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:3000,http://localhost:8501").split(",")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    # 🚨 QA 지적사항 해결: 정적 파일 서빙 연결
+    storage_path = os.getenv("STORAGE_LOCAL_PATH", "./data")
+    os.makedirs(storage_path, exist_ok=True)
+    app.mount("/static", StaticFiles(directory=storage_path), name="static")
+
+    # 전역 에러 핸들러 등록
+    register_error_handlers(app)
+
+    # 요청 추적 및 로깅 미들웨어
+    @app.middleware("http")
+    async def log_requests(request: Request, call_next):
+        request_id = request.headers.get("X-Request-ID", str(uuid.uuid4())[:8])
+        request.state.request_id = request_id
+        
+        start_time = time.time()
+        
+        try:
+            response = await call_next(request)
+            elapsed_ms = int((time.time() - start_time) * 1000)
+            logger.info(f"[API] {request.method} {request.url.path} -> {response.status_code} ({elapsed_ms}ms) [ID:{request_id}]")
+            response.headers["X-Request-ID"] = request_id
+            return response
+        except Exception as e:
+            elapsed_ms = int((time.time() - start_time) * 1000)
+            logger.error(f"[API] {request.method} {request.url.path} -> ERROR ({elapsed_ms}ms) [ID:{request_id}]")
+            raise
+
+    # 라우터 등록
+    from api.routers import tryon, stream, auth
+    app.include_router(auth.router)
+    app.include_router(tryon.router)
+    app.include_router(stream.router)
+
+    # 헬스체크
+    @app.get("/health", tags=["health"])
+    async def health_check():
+        return {"status": "ok", "service": "fiti-api"}
+
+    return app
+
+app = create_app()

@@ -1,0 +1,1 @@
+import os; from alembic import command; from alembic.config import Config; cfg = Config('../alembic.ini'); cfg.set_main_option('script_location', '../alembic'); command.revision(cfg, autogenerate=True, message='init')

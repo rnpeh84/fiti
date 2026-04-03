@@ -1,0 +1,43 @@
+# Environments
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+engine/.env
+front/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Next.js
+front/.next/
+front/node_modules/
+front/out/
+front/build/
+
+# Project Data & Logs
+data/
+!data/.gitkeep
+*.log
+.api.pid
+.worker.pid
+.front.pid
+
+# AI Models (Heavy weights)
+models/
+engine/models/*
+!engine/models/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
