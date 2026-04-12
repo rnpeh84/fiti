@@ -17,8 +17,23 @@ class UserRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def create_user(self, username: str, hashed_password: str, email: Optional[str] = None, name: Optional[str] = None, tier: str = "free") -> User:
-        user = User(username=username, email=email, hashed_password=hashed_password, name=name, tier=tier)
+    async def create_user(
+        self, 
+        username: str, 
+        hashed_password: str, 
+        email: Optional[str] = None, 
+        name: Optional[str] = None, 
+        tier: str = "free",
+        role: str = "user"
+    ) -> User:
+        user = User(
+            username=username, 
+            email=email, 
+            hashed_password=hashed_password, 
+            name=name, 
+            tier=tier,
+            role=role
+        )
         self.session.add(user)
         await self.session.commit()
         await self.session.refresh(user)

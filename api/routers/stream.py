@@ -28,29 +28,37 @@ async def stream_progress(
 ):
     """SSE를 통한 실시간 진행률 스트리밍"""
     
-    # 🚨 QA 8차 지적사항 해결: 보안 구멍 차단 (실제 JWT 검증 적용)
-    try:
-        jwt_handler = JWTHandler()
-        payload = jwt_handler.verify_token(token, expected_type="access")
-    except Exception:
-        if os.getenv("AUTH_DISABLED", "false").lower() != "true":
+    # 🚀 [2026-04-05] SSE 전용 인증 우회 로직 (개발 편의성)
+    is_auth_disabled = os.getenv("AUTH_DISABLED", "false").lower() == "true"
+    payload = None
+    
+    if is_auth_disabled and token == "dev":
+        logger.info(f"[SSE] Bypass auth for job {job_id} (Dev mode)")
+    else:
+        try:
+            jwt_handler = JWTHandler()
+            payload = jwt_handler.verify_token(token, expected_type="access")
+        except Exception as e:
+            logger.warning(f"[SSE] Auth failed: {e}")
             raise HTTPException(status_code=401, detail="유효하지 않은 토큰입니다.")
         
-    # 🚨 QA 8차 지적사항 해결: 매 요청마다 새 연결을 생성하지 않고 의존성 주입된 Pool 재사용
     if redis_client is None:
         raise HTTPException(status_code=500, detail="Redis connection not available")
 
-    # Job 존재 및 소유권 확인 (보안 강화)
+    # Job 존재 및 소유권 확인
     meta_raw = await redis_client.get(f"job:{job_id}:meta")
     if not meta_raw:
-        raise HTTPException(status_code=404, detail={"error": "job_not_found", "message": "작업을 찾을 수 없습니다."})
+        # 🚨 [2026-04-05] Fix: meta가 없더라도 status가 있다면 스트림 허용 (방어적 설계)
+        status_exists = await redis_client.exists(f"job:{job_id}:status")
+        if not status_exists:
+            raise HTTPException(status_code=404, detail={"error": "job_not_found", "message": "작업을 찾을 수 없습니다."})
     
-    # [추가 보안] 작업 요청자와 스트림 요청자가 일치하는지 확인 (Auth 활성화 시)
-    if os.getenv("AUTH_DISABLED", "false").lower() != "true":
-        import json
-        meta = json.loads(meta_raw)
-        if meta.get("user_id") != payload.sub:
-            raise HTTPException(status_code=403, detail="본인의 작업만 스트리밍할 수 있습니다.")
+    # 소유권 확인 (인증 활성 시에만)
+    if not is_auth_disabled and payload:
+        if meta_raw:
+            meta = json.loads(meta_raw.decode("utf-8") if isinstance(meta_raw, bytes) else meta_raw)
+            if meta.get("user_id") != payload.sub:
+                raise HTTPException(status_code=403, detail="본인의 작업만 스트리밍할 수 있습니다.")
 
     async def event_generator():
         pubsub = redis_client.pubsub()
@@ -81,13 +89,25 @@ async def stream_progress(
                 
                 if message and message["type"] == "message":
                     data_str = message["data"].decode("utf-8") if isinstance(message["data"], bytes) else message["data"]
-                    yield f"event: progress\ndata: {data_str}\n\n"
                     
-                    # 완료/실패 시 스트림 종료
-                    import json
-                    data = json.loads(data_str)
-                    if data.get("step") in ("completed", "failed"):
-                        break
+                    # 🚀 [2026-04-05] Fix: 이벤트 타입 매핑 최적화 (Progress -> Done/Error)
+                    try:
+                        data = json.loads(data_str)
+                        step = data.get("step")
+                        
+                        if step == "completed":
+                            yield f"event: done\ndata: {data_str}\n\n"
+                            logger.info(f"[SSE] Job {job_id} completed, sent 'done' event")
+                            break
+                        elif step == "failed":
+                            yield f"event: error\ndata: {data_str}\n\n"
+                            logger.info(f"[SSE] Job {job_id} failed, sent 'error' event")
+                            break
+                        else:
+                            yield f"event: progress\ndata: {data_str}\n\n"
+                    except Exception as parse_err:
+                        logger.error(f"[SSE] JSON parse error: {parse_err}")
+                        yield f"event: progress\ndata: {data_str}\n\n"
                 else:
                     heartbeat_counter += 1
                     if heartbeat_counter % 10 == 0:
@@ -98,17 +118,6 @@ async def stream_progress(
             yield f'event: error\ndata: {{"step":"failed","error":"Stream interrupted"}}\n\n'
         finally:
             await pubsub.unsubscribe(f"job:{job_id}:progress")
-            # 🚨 QA 8차 지적사항 해결: Pool을 닫지(close) 않고 구독만 해제하여 성능 유지
-
-    return StreamingResponse(
-        event_generator(),
-        media_type="text/event-stream",
-        headers={
-            "Cache-Control": "no-cache",
-            "Connection": "keep-alive",
-            "X-Accel-Buffering": "no",
-        },
-    )
 
     return StreamingResponse(
         event_generator(),

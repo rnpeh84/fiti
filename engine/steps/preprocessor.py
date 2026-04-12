@@ -31,6 +31,11 @@ class DensePoseModel(ModelRunner):
         self.predictor = None
 
     def load(self, device="cuda"):
+        # 🚀 [2026-04-05] Fix: 로컬 파일 체크
+        import os
+        if not os.path.exists(self.model_path):
+            raise FileNotFoundError(f"[DensePose] Weights not found at {self.model_path}. Run './script/download_weights.sh'")
+
         # TODO: Detectron2 설정 및 모델 로드 로직 구현
         # cfg = setup_detectron2_config(self.model_path)
         # self.predictor = DefaultPredictor(cfg)
@@ -53,12 +58,20 @@ class DensePoseModel(ModelRunner):
 
 class SAM2Model(ModelRunner):
     """SAM 2 모델 러너"""
-    model_id = "sam2"
-    estimated_vram_mb = 3000
 
     def __init__(self, config: dict):
+        self.config = config
         self.model_path = config.get("model_path", "./models/sam2")
+        self._estimated_vram_mb = config.get("estimated_vram_mb", 3000)
         self.model = None
+
+    @property
+    def model_id(self) -> str:
+        return "sam2"
+
+    @property
+    def estimated_vram_mb(self) -> int:
+        return self._estimated_vram_mb
 
     def load(self, device="cuda"):
         # TODO: SAM2 로드 로직 구현

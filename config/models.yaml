@@ -16,7 +16,7 @@ models:
     estimated_vram_mb: 500
 
   kolors-vton:
-    model_path: "Kwai-Kolors/Kolors-Virtual-Try-On"
+    model_path: "./models/kolors"
     estimated_vram_mb: 8000
     inference:
       num_inference_steps: 30

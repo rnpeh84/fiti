@@ -26,15 +26,29 @@ from engine.config_loader import get_models_config
 logger = logging.getLogger("engine.postprocessor")
 
 class GFPGANModel(ModelRunner):
-    model_id = "face-restorer"
     
     def __init__(self, config: dict):
         self.config = config
         self.model_path = config.get("model_path", "./models/gfpgan")
-        self.estimated_vram_mb = config.get("estimated_vram_mb", 2000)
+        self._estimated_vram_mb = config.get("estimated_vram_mb", 2000)
         self.restorer = None
 
+    @property
+    def model_id(self) -> str:
+        return "face-restorer"
+
+    @property
+    def estimated_vram_mb(self) -> int:
+        return self._estimated_vram_mb
+
     def load(self, device="cuda"):
+        # 🚀 [2026-04-05] Fix: 로컬 파일 체크
+        import os
+        if not os.path.exists(self.model_path):
+            logger.warning(f"[PostProcessor] GFPGAN weights not found at {self.model_path}. Skipping face restoration.")
+            self.restorer = None
+            return
+
         if not torch or not cv2:
             logger.warning("[PostProcessor] PyTorch or OpenCV not installed. Mocking GFPGAN.")
             self.restorer = "dummy_gfpgan"

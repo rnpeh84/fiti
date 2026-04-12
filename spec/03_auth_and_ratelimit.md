@@ -13,6 +13,7 @@
 ```json
 {
     "sub": "user-uuid-1234",
+    "username": "johndoe",
     "email": "user@example.com",
     "tier": "free",
     "role": "user",
@@ -37,17 +38,18 @@
 
 ```
 [회원가입]
-POST /api/v1/auth/register { email, password, name? }
-  → 비밀번호 해싱 (bcrypt)
+POST /api/v1/auth/register { username, password, email?, name? }
+  → 아이디 중복 체크 및 비밀번호 해싱 (bcrypt)
+  → email은 선택 사항 (제공 시 중복 체크 수행)
   → DB에 User 생성 (tier: "free")
   → 201 Created
 
 [로그인]
-POST /api/v1/auth/login { email, password }
-  → 비밀번호 검증
-  → Access Token + Refresh Token 발급
+POST /api/v1/auth/login { username, password }
+  → 아이디 및 비밀번호 검증
+  → Access Token (username 포함) + Refresh Token 발급
   → 200 { access_token, refresh_token, expires_in: 900 }
-
+```
 [API 호출]
 POST /api/v1/tryon
   Header: Authorization: Bearer <access_token>

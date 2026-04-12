@@ -38,6 +38,30 @@ class InferenceWorker:
         self.redis_client = None
         self.registry = ModelRegistry()
         
+        # 🚀 [2026-04-05] YAML 기반 동적 모델 등록 (Config-Driven)
+        from engine.config_loader import get_models_config
+        from engine.steps.preprocessor import DensePoseModel, SAM2Model
+        from engine.steps.kolors_runner import KolorsVTONModel
+        from engine.steps.postprocessor import GFPGANModel
+        
+        config_data = get_models_config()
+        models_cfg = config_data.get("models", {})
+        
+        # 모델 ID와 Runner 클래스 매핑 (실물 대조 완료)
+        runner_map = {
+            "densepose": DensePoseModel,
+            "sam2": SAM2Model,
+            "kolors-vton": KolorsVTONModel,
+            "face-restorer": GFPGANModel
+        }
+        
+        for model_id, runner_cls in runner_map.items():
+            if model_id in models_cfg:
+                logger.info(f"[Worker] Registering model from YAML: {model_id}")
+                self.registry.register(runner_cls(models_cfg[model_id]))
+            else:
+                logger.warning(f"[Worker] Model '{model_id}' found in map but missing in models.yaml")
+
         # Pipeline orchestrator 설정
         self.orchestrator = PipelineOrchestrator(
             registry=self.registry,

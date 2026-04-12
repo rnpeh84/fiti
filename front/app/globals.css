@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #000000;
+  --color-primary: #334155; /* Soft dark gray */
   --color-secondary: #ffffff;
-  --color-accent: #3b82f6;
+  --color-accent: #f472b6; /* Peach Pink / Rose */
   --color-surface: #ffffff;
-  --color-background: #f4f4f7;
-  --color-border: #efeff3;
-  --color-muted: #8e8e93;
+  --color-background: #fffbf7; /* Ivory / Rose-50 tinted */
+  --color-border: #fce7f3; /* Soft pink border */
+  --color-muted: #94a3b8; /* Soft slate */
 
   --radius-xl: 24px;
   --radius-2xl: 32px;
+  --radius-3xl: 40px; /* Super rounded */
 
-  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-inter), "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 @layer base {
@@ -23,65 +24,49 @@
   }
 }
 
-/* Premium Component Classes - [2026-04-03] UX Curator Adaptive Upgrade */
+/* Soft & Playful Component Classes */
 
 .glass-card {
-  @apply bg-white/80 backdrop-blur-2xl border border-white/20 shadow-[0_8px_40px_rgba(0,0,0,0.03)];
+  @apply bg-white/70 backdrop-blur-xl border border-white/40 shadow-[0_12px_40px_rgba(244,114,182,0.08)] rounded-[32px];
 }
 
 .premium-button {
-  @apply relative overflow-hidden inline-flex items-center justify-center px-8 py-5 rounded-[24px] font-bold transition-all active:scale-[0.96] disabled:opacity-20 select-none;
+  @apply relative overflow-hidden inline-flex items-center justify-center px-8 py-5 rounded-[32px] font-bold transition-all active:scale-[0.95] disabled:opacity-50 select-none;
 }
 
 .premium-button-primary {
-  /* 🎨 [2026-04-03] UX Curator: 버튼 질감 고도화 (글래스모피즘 + 딥 블랙) */
-  @apply bg-[#0a0a0b] text-white shadow-[0_20px_40px_rgba(0,0,0,0.2)] border border-white/5;
-  background-image: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.05) 0%, transparent 70%);
+  @apply bg-gradient-to-r from-pink-400 to-rose-400 text-white shadow-[0_16px_32px_rgba(244,114,182,0.3)] border border-pink-300 hover:shadow-[0_20px_40px_rgba(244,114,182,0.4)];
 }
 
 .premium-button-primary::after {
   content: '';
-  @apply absolute inset-0 opacity-0 transition-opacity duration-500 bg-gradient-to-r from-transparent via-white/5 to-transparent;
+  @apply absolute inset-0 opacity-0 transition-opacity duration-300 bg-white/20;
 }
 
 .premium-button-primary:hover::after {
   @apply opacity-100;
-  animation: shimmer 2s infinite;
-}
-
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
 }
 
 .premium-button-secondary {
-  @apply bg-neutral-100 text-neutral-900 border border-transparent hover:bg-neutral-200 shadow-sm;
+  @apply bg-pink-50 text-pink-500 border border-pink-100 hover:bg-pink-100 shadow-sm font-bold;
 }
 
-/* 🎨 [2026-04-03] Bottom Thumb Zone: 프리미엄 플로팅 액션 바 */
-.bottom-action-container {
-  @apply fixed bottom-0 left-0 right-0 p-8 pb-10 bg-gradient-to-t from-white via-white/95 to-transparent lg:static lg:p-0 lg:bg-none z-30;
+/* PC: Top Navigation */
+.top-navigation {
+  @apply hidden lg:flex fixed top-0 left-0 right-0 h-20 items-center justify-between px-10 bg-white/60 backdrop-blur-md border-b border-pink-100/50 z-50;
 }
 
-/* 🎨 [2026-04-03] Mobile Fullscreen: 모바일에서는 테두리 제거 */
-@media (max-width: 1023px) {
-  body {
-    @apply bg-white;
-  }
+/* Mobile: Bottom Tab Bar */
+.bottom-tab-bar {
+  @apply flex lg:hidden fixed bottom-0 left-0 right-0 h-24 items-center justify-around px-6 bg-white/90 backdrop-blur-lg border-t border-pink-100/50 shadow-[0_-10px_30px_rgba(244,114,182,0.05)] z-50;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Container padding adjustment for mobile tab bar */
+.main-content {
+  @apply pb-32 lg:pb-12 pt-24 lg:pt-32 min-h-screen flex flex-col;
 }
 
 .status-tag {
-  @apply px-4 py-1.5 rounded-full text-[10px] font-black tracking-[0.15em] uppercase bg-neutral-100 text-neutral-400 border border-neutral-200/50;
-}
-
-/* 🎨 Anti-AI Slop: 절제된 애니메이션 */
-.page-transition-enter {
-  opacity: 0;
-  transform: translateY(10px);
-}
-
-.page-transition-enter-active {
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity 400ms, transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  @apply px-5 py-2 rounded-full text-xs font-extrabold tracking-wider uppercase bg-pink-100 text-pink-500 border border-pink-200/50 shadow-sm;
 }

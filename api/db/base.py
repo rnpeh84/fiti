@@ -30,20 +30,17 @@ def create_session_factory(engine) -> async_sessionmaker[AsyncSession]:
 
 async def init_db(engine):
     """
-    (개발 환경 전용) 모델 정의를 바탕으로 테이블 자동 생성.
-    단, PostgreSQL을 사용하는 상용/스테이징 환경에서는 Alembic 마이그레이션 도구를
-    사용하여 스키마를 관리하므로 Base.metadata.create_all을 건너뜁니다.
+    모델 정의를 바탕으로 테이블 자동 생성.
+    (네이티브 개발 편의성을 위해 PostgreSQL 포함 모든 환경에서 실행되도록 수정)
     """
-    url = str(engine.url)
-    if "postgres" in url:
-        logger.info("[DB] PostgreSQL detected. Skipping auto-create tables (use Alembic).")
-        return
-
     from api.db.models import Base
     try:
         async with engine.begin() as conn:
+            # 테이블이 이미 존재하면 건너뜁니다.
             await conn.run_sync(Base.metadata.create_all)
-        logger.info("[DB] Database tables initialized successfully (SQLite).")
+        logger.info("[DB] Database tables initialized or verified successfully.")
     except Exception as e:
         logger.error(f"[DB] Error initializing database: {e}")
+        # 초기화 실패는 치명적이므로 예외를 다시 던집니다.
         raise
+

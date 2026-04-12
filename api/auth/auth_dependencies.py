@@ -40,7 +40,14 @@ async def get_current_user(
     """
     현재 접속 중인 사용자(JWT)를 식별하여 반환합니다.
     """
+    # 🚀 [2026-04-05] 개발 모드 대응: DB 기반 실제 유저 반환
     if os.getenv("AUTH_DISABLED", "false").lower() == "true":
+        if db_session:
+            repo = UserRepository(db_session)
+            # Seed 로직에서 생성한 admin 계정을 기본값으로 사용
+            user = await repo.get_user_by_username("admin")
+            if user:
+                return user
         return DevUser()
 
     if credentials is None:
