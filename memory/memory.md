@@ -6,6 +6,8 @@
 - **멱등성 및 컨텍스트 복원**: 세션이 초기화되어도 `GEMINI.md`와 본 `memory/` 폴더를 읽어 이전의 지혜를 100% 복원한다.
 - **멀티에이전트 하네스 (Multi-Agent Harness)**: 모든 에이전트는 독립적인 전문가 객체로서 사고하며, 타 에이전트의 산출물을 자신의 잣대로 비판하고 검증(Sign-off)한 뒤에만 수용한다. 맹목적 신뢰를 배제하고 입체적 상호 보완을 의무화한다. [2026-04-03 도입]
 - **가혹한 교차 검증 (Red Team Audit)**: 개발팀의 '완료' 보고를 신뢰하지 않고, QA가 런타임/보안/UX 관점에서 파괴적으로 검증한 뒤 승인한다.
+- **인터페이스 우선 설계 (Interface First)**: 구체적인 로직을 작성하기 전에 추상 베이스 클래스(ABC)나 프로토콜을 먼저 정의하여 모듈 간 결합도를 낮춘다. [2026-04-14 동기화]
+- **우아한 성능 저하 (Graceful Degradation)**: 시스템 일부(예: 얼굴 복원 엔진)에 장애가 발생하더라도 전체 프로세스를 중단시키지 않고 최선의 결과물을 반환하도록 설계한다. [2026-04-14 동기화]
 - **방어적 설계 (Defensive Architecture)**: OOM, 런타임 에러, 보안 취약점(SQLi, Path Traversal)을 설계 단계에서 선제적으로 차단한다.
 - **클린 코드 및 전략적 주석 (Code Craftsmanship)**: 코드는 읽히기 위해 존재한다. DRY 원칙과 SRP를 준수하며, 핵심 로직마다 미래의 파트너를 위한 명확한 주석 지도를 남긴다. [2026-04-03 도입]
 - **성의 있는 디자인 (Anti-AI Slop)**: 영혼 없는 템플릿을 배제하고 프리미엄 미니멀리즘(iOS 스타일)을 유지한다. PC-모바일 호환성(Adaptive Identity)과 모바일 파지법(Bottom Thumb Zone)을 필수 요건으로 삼는다. [2026-04-03 고도화]
@@ -14,8 +16,12 @@
 - **[2026-04-01] 마이크로서비스 비동기 아키텍처**: API(FastAPI)와 Worker(Python)를 Redis 큐로 분리.
 - **[2026-04-01] On-Premise Only**: 클라우드(S3 등) 연동을 배제한 로컬 파일 스트리밍 저장 방식 채택.
 - **[2026-04-01] 7인 에이전트 체제**: Orchestrator, Developer, SE, Security, AI Sci, UX Curator, QA 체제 확립.
+- **[2026-04-14] 어댑터 및 옵저버 패턴 (Pattern Integrity)**: 엔진 결합도를 낮추기 위한 Adapter Pattern과 실시간 상태 전파를 위한 Observable(Pub/Sub) 구조를 표준으로 채택.
+- **[2026-04-14] 다중 티어 비즈니스 모델**: 서비스 지속성을 위해 `free`, `basic`, `premium`, `enterprise` 티어 체계를 구축하고, 각 티어별 리소스 격리 및 Rate Limit(Sliding Window 알고리즘)을 적용함.
+- **[2026-04-14] 데이터 진화 관리 (Alembic)**: 스키마 변경 이력 관리를 위해 `Alembic` 마이그레이션 도구 사용을 의무화함.
 
 ## 🧠 누적 학습 지식
+- **인증 무결성**: `Access Token`은 단기 만료, `Refresh Token`은 DB/Redis 교차 검증을 통해 세션 안전성을 확보함.
 - **파일 I/O**: 대용량 파일은 무조건 Chunk 기반 스트리밍(`save_stream`) 사용.
 - **자원 관리**: 재추론 시 반드시 VRAM `release_all()` 호출.
 - **DB 정합성**: Redis 캐시와 영구 DB(PostgreSQL)의 교차 검증 필수.

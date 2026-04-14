@@ -77,7 +77,8 @@ export function useTryOn() {
 
   const connectSSE = (jobId: string) => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-    const eventSource = new EventSource(`${apiUrl}/api/v1/tryon/${jobId}/stream?token=dev`);
+    const token = localStorage.getItem('fiti_access_token');
+    const eventSource = new EventSource(`${apiUrl}/api/v1/tryon/${jobId}/stream?token=${token}`);
 
     eventSource.onmessage = (e: MessageEvent) => {
       if (e.data === '') return; 

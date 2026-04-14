@@ -38,11 +38,26 @@ export const useTryOnStore = create<TryOnState>((set) => ({
   resultUrl: null,
   error: null,
 
-  setImages: (person, garment) => set(() => {
-    const state: Partial<TryOnState> = { personImage: person, garmentImage: garment };
-    if (person) state.personPreview = URL.createObjectURL(person);
-    if (garment) state.garmentPreview = URL.createObjectURL(garment);
-    return state;
+  setImages: (person, garment) => set((state) => {
+    const nextState: Partial<TryOnState> = { personImage: person, garmentImage: garment };
+    
+    // 1. 내 모습(Person) 처리
+    if (person !== state.personImage) {
+      if (state.personPreview) URL.revokeObjectURL(state.personPreview);
+      nextState.personPreview = person ? URL.createObjectURL(person) : null;
+    } else {
+      nextState.personPreview = state.personPreview;
+    }
+
+    // 2. 옷 사진(Garment) 처리
+    if (garment !== state.garmentImage) {
+      if (state.garmentPreview) URL.revokeObjectURL(state.garmentPreview);
+      nextState.garmentPreview = garment ? URL.createObjectURL(garment) : null;
+    } else {
+      nextState.garmentPreview = state.garmentPreview;
+    }
+
+    return nextState;
   }),
   
   startProcessing: (jobId) => set({ step: 'processing', jobId, error: null, progressPct: 0, progressStatus: '준비 중...' }),
@@ -53,16 +68,21 @@ export const useTryOnStore = create<TryOnState>((set) => ({
   
   setError: (error) => set({ step: 'upload', error, jobId: null }),
   
-  reset: () => set({
-    step: 'upload',
-    personImage: null,
-    garmentImage: null,
-    personPreview: null,
-    garmentPreview: null,
-    jobId: null,
-    progressStatus: '대기 중...',
-    progressPct: 0,
-    resultUrl: null,
-    error: null,
+  reset: () => set((state) => {
+    if (state.personPreview) URL.revokeObjectURL(state.personPreview);
+    if (state.garmentPreview) URL.revokeObjectURL(state.garmentPreview);
+
+    return {
+      step: 'upload',
+      personImage: null,
+      garmentImage: null,
+      personPreview: null,
+      garmentPreview: null,
+      jobId: null,
+      progressStatus: '대기 중...',
+      progressPct: 0,
+      resultUrl: null,
+      error: null,
+    };
   }),
 }));

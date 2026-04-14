@@ -1,9 +1,10 @@
 'use client';
 
 import { useTryOnStore } from '@/store/tryonStore';
+import { useAuthStore } from '@/store/authStore';
 import { useTryOn } from '@/hooks/useTryOn';
 import { X, Plus, Lock } from 'lucide-react';
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import LoginModal from '@/components/common/LoginModal';
 
@@ -78,20 +79,12 @@ const ImageUploader = ({
 
 export default function UploadStep() {
   const { personImage, garmentImage, personPreview, garmentPreview, setImages, error, setError } = useTryOnStore();
+  const { isLoggedIn, setLoggedIn } = useAuthStore();
   const { submitJob } = useTryOn();
   
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const personInputRef = useRef<HTMLInputElement>(null);
   const garmentInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('fiti_access_token') : null;
-    if (!!token !== isLoggedIn) {
-      setTimeout(() => setIsLoggedIn(!!token), 0);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const handleStartFitting = async () => {
     if (!isLoggedIn) {
@@ -157,7 +150,7 @@ export default function UploadStep() {
       <LoginModal 
         isOpen={isLoginModalOpen} 
         onClose={() => setIsLoginModalOpen(false)} 
-        onLoginSuccess={() => setIsLoggedIn(true)}
+        onLoginSuccess={() => setLoggedIn(true)}
       />
     </div>
   );

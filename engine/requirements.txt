@@ -43,3 +43,4 @@ omegaconf==2.3.0
 # 유틸
 tqdm
 einops
+sentencepiece

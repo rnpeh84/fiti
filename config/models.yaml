@@ -25,7 +25,7 @@ models:
       target_resolution: 1024
       enable_vae_tiling: true
       enable_xformers: true
-      enable_tensorrt: false # Phase 4: TensorRT 가속(Experimental) On/Off 스위치
+      enable_tensorrt: true # Phase 4: TensorRT 가속(Experimental) On/Off 스위치
 
   face-restorer:
     model_path: "./models/gfpgan"

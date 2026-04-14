@@ -3,30 +3,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Sparkles, Home, Shirt, User as UserIcon } from "lucide-react";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import LoginModal from "@/components/common/LoginModal";
+import { useAuthStore } from "@/store/authStore";
 
 export default function Navigation() {
   const pathname = usePathname();
   const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-
-  // 🎨 [2026-04-05] UX Fix: Cascading render 방지를 위한 비동기 처리
-  const checkAuth = useCallback(() => {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('fiti_access_token') : null;
-    if (!!token !== isLoggedIn) {
-      setTimeout(() => setIsLoggedIn(!!token), 0);
-    }
-  }, [isLoggedIn]);
+  const { isLoggedIn, logout, checkAuth, setLoggedIn } = useAuthStore();
 
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
 
   const handleLogout = () => {
-    localStorage.removeItem('fiti_access_token');
-    localStorage.removeItem('fiti_refresh_token');
-    setIsLoggedIn(false);
+    logout();
   };
 
   const navLinks = [
@@ -102,7 +93,7 @@ export default function Navigation() {
       <LoginModal 
         isOpen={isLoginOpen} 
         onClose={() => setIsLoginOpen(false)} 
-        onLoginSuccess={() => setIsLoggedIn(true)}
+        onLoginSuccess={() => setLoggedIn(true)}
       />
     </>
   );
